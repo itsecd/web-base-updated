@@ -64,11 +64,8 @@ export class Api {
         method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET',
         body?: Record<string, unknown>
     ): Promise<T> {
-        const normalizedBase = this.basePath.endsWith('/')
-            ? this.basePath
-            : `${this.basePath}/`;
         const normalizedUrl = url.startsWith('/') ? url.slice(1) : url;
-        const fullUrl = `${normalizedBase}${normalizedUrl}`;
+        const fullUrl = `${this.basePath}${normalizedUrl}`;
 
         const headers: Record<string, string> = {};
         const fetchParams: RequestInit = { method, headers };
