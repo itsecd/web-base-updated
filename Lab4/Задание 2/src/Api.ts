@@ -77,7 +77,7 @@ export class Api {
     return this.baseFetch<PostDTO>(`posts/${postId}`);
   }
 
-  createPost(post: Omit<PostDTO, 'id'> | PostDTO): Promise<{ id: number }> {
+  createPost(post: PostDTO): Promise<{ id: number }> {
     return this.baseFetch<{ id: number }>('posts', 'POST', post as unknown as Record<string, unknown>);
   }
 
