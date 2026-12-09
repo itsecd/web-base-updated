@@ -14,7 +14,7 @@ export interface PostDTO {
 export interface CommentDTO {
     postId: number
     id: number
-    name: string 
+    name: string
     email: string
     body: string
 };
@@ -71,9 +71,9 @@ export class Api {
      * @param method Метод запроса, по умлочанию `GET`
      * @param body (Опционально) Тело запроса в виде объекта
      * @returns Данные типа `T`, чтобы быть уверенным в том какие данные должны прийти необходимо использовать следующим образом: `this.baseFetch<PostDTO[]>` - данная конструкция означает, что метод `baseFetch` вернёт массив объектов с типом PostDTO
-     * @throws Текст ошибки
+     * @throws Response error
      */
-    async baseFetch<T> (
+    async baseFetch<T>(
         url: string,
         method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET',
         body?: Record<string, unknown>
@@ -83,32 +83,38 @@ export class Api {
 
         if (body) fetchParams.body = JSON.stringify(body);
 
-        /**
-         * Здесь необходимо дописать логику базового метода для выполнения запросов
-         */
-    } 
+        const fullUrl = new URL(url, this.basePath).toString();
+
+        const response = await fetch(fullUrl, fetchParams);
+
+        if (response.ok === false) {
+            throw new Error("Response error");
+        }
+
+        return response.json();
+    }
 
     getPosts(): Promise<PostDTO[]> {
-        // Здесь необходимо дописать метод для получения всех постов
+        return this.baseFetch<PostDTO[]>('posts', 'GET');
     };
 
     getPostByPostId(postId: number): Promise<PostDTO> {
-        // Здесь необходимо дописать метод для получения поста по его id
+        return this.baseFetch<PostDTO>(`posts/${postId}`, 'GET');
     };
 
-    createPost(post: PostDTO): Promise<{id: number}> {
-        // Здесь необходимо дописать метод для создания поста
+    createPost(post: PostDTO): Promise<{ id: number }> {
+        return this.baseFetch<{ id: number }>('posts', 'POST', { ...post });
     };
 
     getComments(): Promise<CommentDTO[]> {
-        // Здесь необходимо дописать метод для получения всех комментариев
+        return this.baseFetch<CommentDTO[]>('comments', 'GET');
     };
-    
-    getCommentByCommentId(commentId:): Promise<CommentDTO> {
-        // Здесь необходимо дописать метод для получения всех комментариев
+
+    getCommentByCommentId(commentId: number): Promise<CommentDTO> {
+        return this.baseFetch<CommentDTO>(`comments/${commentId}`, 'GET');
     };
 
     getUsers(): Promise<UserDTO[]> {
-        // Здесь необходимо дописать метод для получения всех пользователей
+        return this.baseFetch<UserDTO[]>('users', 'GET');
     };
 };
