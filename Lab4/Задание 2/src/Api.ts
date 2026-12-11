@@ -50,7 +50,7 @@ export interface UserDTO {
  * Класс для работы с АПИ, который необходимо немного доработать
  */
 export class Api {
-    basePath = "";
+    basePath = string;
 
     constructor() {
         this.basePath = "https://jsonplaceholder.typicode.com/";
@@ -81,7 +81,20 @@ export class Api {
 
         let fetchParams: RequestInit = { method };
 
-        if (body) fetchParams.body = JSON.stringify(body);
+        if (body) {
+            fetchParams.body = JSON.stringify(body);
+            fetchParams.headers = {
+                'Content-Type': 'application/json'
+            };
+        }
+
+        const response = await fetch(this.basePath + url, fetchParams);
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        return await response.json() as T;
 
         /**
          * Здесь необходимо дописать логику базового метода для выполнения запросов
@@ -89,26 +102,32 @@ export class Api {
     } 
 
     getPosts(): Promise<PostDTO[]> {
+	 return this.baseFetch<PostDTO[]>('posts');
         // Здесь необходимо дописать метод для получения всех постов
     };
 
     getPostByPostId(postId: number): Promise<PostDTO> {
+	return this.baseFetch<PostDTO>(`posts/${postId}`);
         // Здесь необходимо дописать метод для получения поста по его id
     };
 
     createPost(post: PostDTO): Promise<{id: number}> {
+	return this.baseFetch<{ id: number }>('posts', 'POST', post);
         // Здесь необходимо дописать метод для создания поста
     };
 
     getComments(): Promise<CommentDTO[]> {
+	return this.baseFetch<CommentDTO[]>('comments');
         // Здесь необходимо дописать метод для получения всех комментариев
     };
     
     getCommentByCommentId(commentId:): Promise<CommentDTO> {
+	return this.baseFetch<CommentDTO>(`comments/${commentId}`);
         // Здесь необходимо дописать метод для получения всех комментариев
     };
 
     getUsers(): Promise<UserDTO[]> {
+	 return this.baseFetch<UserDTO[]>('users');
         // Здесь необходимо дописать метод для получения всех пользователей
     };
 };
