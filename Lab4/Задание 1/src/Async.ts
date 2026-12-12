@@ -1,39 +1,116 @@
-/*
-Создайте функцию mock, которая принимает на вход аргумент number (количество миллисекунд) и возвращает Promise,
-который завершится через заданное количество миллисекунд со значением, переданным в аргумент.
- */
-export function mock(ms: number): Promise<number> {
+export interface PostDTO {
+    userId: number;
+    id: number;
+    title: string;
+    body: string;
 }
 
-/*
-Перепишите функцию getData так, чтобы она выполнялась быстрее.
- */
-export function getData(): Promise<number[]> {
-    const result: number[] = [];
 
-    return mock(100)
-        .then((data1) => {
-            result.push(data1);
-            return mock(200);
-        })
-        .then((data2) => {
-            result.push(data2);
-            return mock(300);
-        })
-        .then((data3) => {
-            result.push(data3);
-            return result;
-        });
+export interface CommentDTO {
+    postId: number;
+    id: number;
+    name: string;
+    email: string;
+    body: string;
 }
 
-/*
-Исправьте функцию catchException так, чтобы блок try/catch обрабатывал
-завершенный с ошибкой Promise и возвращал текст ошибки.
- */
-export async function catchException(): Promise<string | undefined> {
-    try {
-        Promise.reject(new Error('my error'));
-    } catch (err) {
-        return err.message;
+
+export interface UserDTO {
+    id: number;
+    name: string;
+    username: string;
+    email: string;
+    address: {
+        street: string;
+        suite: string;
+        city: string;
+        zipcode: string;
+        geo: {
+            lat: string;
+            lng: string;
+        };
+    };
+    phone: string;
+    website: string;
+    company: {
+        name: string;
+        catchPhrase: string;
+        bs: string;
+    };
+}
+
+
+export class Api {
+    basePath = "";
+
+    constructor() {
+        this.basePath = "https://jsonplaceholder.typicode.com/";
+    }
+
+
+    async baseFetch<T>(
+        url: string,
+        method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET',
+        body?: Record<string, unknown>
+    ): Promise<T> {
+        const fetchParams: RequestInit = {
+            method,
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        };
+
+        if (body) {
+            fetchParams.body = JSON.stringify(body);
+        }
+
+        const response = await fetch(
+            `${this.basePath}${url}`,
+            fetchParams
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                `Ошибка запроса: ${response.status} ${response.statusText}`
+            );
+        }
+
+        return response.json() as Promise<T>;
+    }
+
+  
+    getPosts(): Promise<PostDTO[]> {
+        return this.baseFetch<PostDTO[]>('posts');
+    }
+
+
+    getPostByPostId(postId: number): Promise<PostDTO> {
+        return this.baseFetch<PostDTO>(`posts/${postId}`);
+    }
+
+
+    createPost(post: PostDTO): Promise<{ id: number }> {
+        return this.baseFetch<{ id: number }>(
+            'posts',
+            'POST',
+            { ...post }
+        );
+    }
+
+   
+    getComments(): Promise<CommentDTO[]> {
+        return this.baseFetch<CommentDTO[]>('comments');
+    }
+
+
+    getCommentByCommentId(
+        commentId: number
+    ): Promise<CommentDTO> {
+        return this.baseFetch<CommentDTO>(`comments/${commentId}`);
+    }
+
+
+    getUsers(): Promise<UserDTO[]> {
+        return this.baseFetch<UserDTO[]>('users');
     }
 }
