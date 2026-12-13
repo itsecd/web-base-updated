@@ -90,8 +90,8 @@ export class Api {
 
         const response = await fetch(this.basePath + url, fetchParams);
 
-        if(!response.ok) {
-            throw new Error(`http error: ${response.status}`);
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
         }
         
         return await response.json() as T;
@@ -113,7 +113,7 @@ export class Api {
         return this.baseFetch<CommentDTO[]>('comments');
     };
     
-    getCommentByCommentId(commentId:): Promise<CommentDTO> {
+    getCommentByCommentId(commentId: number): Promise<CommentDTO> {
         return this.baseFetch<CommentDTO>(`comments/${commentId}`)
     };
 
