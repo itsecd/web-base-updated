@@ -50,7 +50,7 @@ export interface UserDTO {
  * Класс для работы с АПИ, который необходимо немного доработать
  */
 export class Api {
-    basePath =string;
+    basePath: string;
 
     constructor() {
         this.basePath = "https://jsonplaceholder.typicode.com/";
