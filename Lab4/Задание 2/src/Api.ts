@@ -96,8 +96,7 @@ export class Api {
             );
         }
 
-        const text = await response.text();
-        return (text ? JSON.parse(text) : undefined) as T;
+        return (await response.json()) as T;
     } 
 
     getPosts(): Promise<PostDTO[]> {
