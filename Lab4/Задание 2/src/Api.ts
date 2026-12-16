@@ -6,6 +6,7 @@ export interface PostDTO {
     body: string
 };
 
+
 export interface CommentDTO {
     postId: number
     id: number
@@ -90,4 +91,10 @@ export class Api {
     getUsers(): Promise<UserDTO[]> {
         return this.baseFetch<UserDTO[]>('users');
     };
+
+//доп. задание:
+
+    getUserByUserId(userId: number): Promise<UserDTO> {
+    return this.baseFetch<UserDTO>(`users/${userId}`);
+}
 };
