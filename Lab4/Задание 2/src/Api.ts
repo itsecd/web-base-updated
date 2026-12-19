@@ -81,7 +81,18 @@ export class Api {
 
         let fetchParams: RequestInit = { method };
 
-        if (body) fetchParams.body = JSON.stringify(body);
+        if (body) {
+            fetchParams.body = JSON.stringify(body);
+            fetchParams.headers = { 'Content-type': 'application/json; charset=UTF-8' };
+        }
+
+        const response = await fetch(this.basePath + url, fetchParams);
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        return response.json() as Promise<T>;
 
         /**
          * Здесь необходимо дописать логику базового метода для выполнения запросов
@@ -90,25 +101,31 @@ export class Api {
 
     getPosts(): Promise<PostDTO[]> {
         // Здесь необходимо дописать метод для получения всех постов
+        return this.baseFetch<PostDTO[]>('posts');
     };
 
     getPostByPostId(postId: number): Promise<PostDTO> {
         // Здесь необходимо дописать метод для получения поста по его id
+        return this.baseFetch<PostDTO>(`posts/${postId}`);
     };
 
     createPost(post: PostDTO): Promise<{id: number}> {
         // Здесь необходимо дописать метод для создания поста
+        return this.baseFetch<{id: number}>('posts', 'POST', post);
     };
 
     getComments(): Promise<CommentDTO[]> {
         // Здесь необходимо дописать метод для получения всех комментариев
+        return this.baseFetch<{id: number}>('posts', 'POST', post);
     };
     
-    getCommentByCommentId(commentId:): Promise<CommentDTO> {
+    getCommentByCommentId(commentId: number): Promise<CommentDTO> {
         // Здесь необходимо дописать метод для получения всех комментариев
+        return this.baseFetch<CommentDTO>(`comments/${commentId}`);
     };
 
     getUsers(): Promise<UserDTO[]> {
         // Здесь необходимо дописать метод для получения всех пользователей
+        return this.baseFetch<UserDTO[]>('users');
     };
 };
