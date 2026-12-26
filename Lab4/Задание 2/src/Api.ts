@@ -47,7 +47,7 @@ export interface UserDTO {
 };
 
 /**
- * Класс для работы с АПИ.
+ * Базовый класс для работы с API.
  */
 export class Api {
     basePath = "";
@@ -56,19 +56,10 @@ export class Api {
         this.basePath = "https://jsonplaceholder.typicode.com/";
     }
 
-    /**
-     * Базовый метод для выполнения запросов к API.
-     *
-     * @param url Относительный путь запроса
-     * @param method HTTP-метод (по умолчанию GET)
-     * @param body Необязательное тело запроса
-     * @returns Данные ответа типа T
-     * @throws Ошибка при неуспешном HTTP-ответе или сетевой ошибке
-     */
     async baseFetch<T>(
         url: string,
         method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET',
-        body?: Record<string, unknown>
+        body?: object
     ): Promise<T> {
         const fetchParams: RequestInit = { method };
 
@@ -87,28 +78,62 @@ export class Api {
 
         return response.json() as Promise<T>;
     }
+}
+
+/**
+ * Класс для работы с постами.
+ */
+export class PostsApi extends Api {
+    constructor() {
+        super();
+        this.basePath += "posts";
+    }
 
     getPosts(): Promise<PostDTO[]> {
-        return this.baseFetch<PostDTO[]>('posts');
+        return this.baseFetch<PostDTO[]>('/');
     }
 
     getPostByPostId(postId: number): Promise<PostDTO> {
-        return this.baseFetch<PostDTO>(`posts/${postId}`);
+        return this.baseFetch<PostDTO>(`/${postId}`);
     }
 
     createPost(post: PostDTO): Promise<{ id: number }> {
-        return this.baseFetch<{ id: number }>('posts', 'POST', post);
+        return this.baseFetch<{ id: number }>('/', 'POST', post);
+    }
+}
+
+/**
+ * Класс для работы с комментариями.
+ */
+export class CommentsApi extends Api {
+    constructor() {
+        super();
+        this.basePath += "comments";
     }
 
     getComments(): Promise<CommentDTO[]> {
-        return this.baseFetch<CommentDTO[]>('comments');
+        return this.baseFetch<CommentDTO[]>('/');
     }
 
     getCommentByCommentId(commentId: number): Promise<CommentDTO> {
-        return this.baseFetch<CommentDTO>(`comments/${commentId}`);
+        return this.baseFetch<CommentDTO>(`/${commentId}`);
+    }
+
+    createComment(comment: CommentDTO): Promise<{ id: number }> {
+        return this.baseFetch<{ id: number }>('/', 'POST', comment);
+    }
+}
+
+/**
+ * Класс для работы с пользователями.
+ */
+export class UsersApi extends Api {
+    constructor() {
+        super();
+        this.basePath += "users";
     }
 
     getUsers(): Promise<UserDTO[]> {
-        return this.baseFetch<UserDTO[]>('users');
+        return this.baseFetch<UserDTO[]>('/');
     }
-};
+}
