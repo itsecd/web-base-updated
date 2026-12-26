@@ -49,21 +49,27 @@ export class Api {
         method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET',
         body?: Record<string, unknown>
     ): Promise<T> {
-        const fetchParams: RequestInit = {
-            method,
-            headers: {
-                'Content-Type': 'application/json; charset=UTF-8',
-            },
-        };
+    const fetchParams: RequestInit = {
+        method,
+        headers: {
+            'Content-Type': 'application/json; charset=UTF-8',
+        },
+    };
 
-        if (body) fetchParams.body = JSON.stringify(body);
+    if (body) fetchParams.body = JSON.stringify(body);
 
-        const response = await fetch(this.basePath + url, fetchParams);
+    const response = await fetch(this.basePath + url, fetchParams);
 
-        if (!response.ok) throw new Error(response.statusText);
-
-        return await response.json() as T;
+    if (!response.ok) {
+        // Текст ошибки обычно лежит в теле ответа, а не в statusText.
+        // На случай, если бэкенд не вернул валидный JSON или забыл message,
+        // подставляем дефолт.
+        const errorBody = await response.json().catch(() => null);
+        throw new Error(errorBody?.message ?? 'Не удалось выполнить запрос');
     }
+
+    return await response.json() as T;
+}
 
     getPosts(): Promise<PostDTO[]> {
         return this.baseFetch<PostDTO[]>('posts');
