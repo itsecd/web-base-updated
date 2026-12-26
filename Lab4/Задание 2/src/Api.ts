@@ -136,4 +136,12 @@ export class UsersApi extends Api {
     getUsers(): Promise<UserDTO[]> {
         return this.baseFetch<UserDTO[]>('/');
     }
+
+    getUserById(userId: number): Promise<UserDTO> {
+        return this.baseFetch<UserDTO>(`/${userId}`);
+    }
+
+    createUser(user: UserDTO): Promise<{ id: number }> {
+        return this.baseFetch<{ id: number }>('/', 'POST', user);
+    }
 }
