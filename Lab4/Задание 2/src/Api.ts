@@ -107,7 +107,4 @@ export class Api {
         return this.baseFetch<UserDTO[]>('users');
     }
 }
-    getUsers(): Promise<UserDTO[]> {
-        // Здесь необходимо дописать метод для получения всех пользователей
-    };
-};
+  
