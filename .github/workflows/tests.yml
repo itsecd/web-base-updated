@@ -1,0 +1,63 @@
+name: Run Lab Tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lab2:
+    name: Lab2 Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run Lab2 tests
+        env:
+          CI: true
+        run: |
+          for dir in Lab2/*/; do
+            if [ -f "$dir/package.json" ] && ls "$dir"/src/*.test.* >/dev/null 2>&1; then
+              echo "=== Testing $dir ==="
+              (cd "$dir" && npm install --no-audit --no-fund && npm test)
+            fi
+          done
+
+  lab3:
+    name: Lab3 Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run Lab3 tests
+        env:
+          CI: true
+        run: |
+          for dir in Lab3/*/; do
+            if [ -f "$dir/package.json" ] && ls "$dir"/src/*.test.* >/dev/null 2>&1; then
+              echo "=== Testing $dir ==="
+              (cd "$dir" && npm install --no-audit --no-fund && npm test)
+            fi
+          done
+
+  lab4:
+    name: Lab4 Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run Lab4 tests
+        env:
+          CI: true
+        run: |
+          for dir in Lab4/*/; do
+            if [ -f "$dir/package.json" ] && ls "$dir"/src/*.test.* >/dev/null 2>&1; then
+              echo "=== Testing $dir ==="
+              (cd "$dir" && npm install --no-audit --no-fund && npm test)
+            fi
+          done
