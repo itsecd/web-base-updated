@@ -1,17 +1,19 @@
-/*
-Напишите коллбек для array.filter, который отбирает все числа больше num
- */
-export function higherThan(num) {}
+export function higherThan(num) {
+    return function (number) {
+        return number > num;
+    };
+}
 
-/*
-Напишите коллбек для array.filter, который отбирает из массива все строки, включающие в себя substr. Регистр важен.
- */
-export function hasSubstring(substr) {}
 
-/*
-Напишите функцию `multiply(num)`, которая работает вот так:
+export function hasSubstring(substr) {
+    return function (str) {
+        return str.includes(substr);
+    };
+}
 
-console.log(multiply(5)(10));
-// 50
- */
-export function multiply(num) {}
+
+export function multiply(num) {
+    return function (number) {
+        return num * number;
+    };
+}
